@@ -64,6 +64,18 @@ function starUpdate() {
   entitiesUpdate();
 }
 
+// keep the canvas matched to the screen (resolution / scaling changes, browser resize)
+window.addEventListener("resize", function () {
+  resizeCanvas();
+
+  if (currentAnimationType === 1) {
+    starUpdate();
+  } else if (currentAnimationType === 3) {
+    stars.forEach(placeStar);
+  }
+  // animation 2 re-spawns its particles inside the new size on its own
+});
+
 window.wallpaperPropertyListener = {
   applyUserProperties: function (properties) {
     for (const [key, prop] of Object.entries(properties)) {

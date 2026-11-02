@@ -1,4 +1,6 @@
-let scale = 1;
+// ANIMATION 3
+// drawing is in CSS pixels (see resizeCanvas in properties.js);
+// sizes are multiplied by RES_SCALE so they match the 1080p look
 
 let stars = [];
 
@@ -23,6 +25,7 @@ function placeStar(star) {
 
 function recycleStar(star) {
   let direction = "z";
+  let overflow = OVERFLOW_THRESHOLD * RES_SCALE;
 
   let vx = Math.abs(A3_VELOCITY.x),
     vy = Math.abs(A3_VELOCITY.y);
@@ -50,34 +53,21 @@ function recycleStar(star) {
     star.x = Math.random() * width;
     star.y = Math.random() * height;
   } else if (direction === "l") {
-    star.x = -OVERFLOW_THRESHOLD;
+    star.x = -overflow;
     star.y = height * Math.random();
   } else if (direction === "r") {
-    star.x = width + OVERFLOW_THRESHOLD;
+    star.x = width + overflow;
     star.y = height * Math.random();
   } else if (direction === "t") {
     star.x = width * Math.random();
-    star.y = -OVERFLOW_THRESHOLD;
+    star.y = -overflow;
   } else if (direction === "b") {
     star.x = width * Math.random();
-    star.y = height + OVERFLOW_THRESHOLD;
+    star.y = height + overflow;
   }
 }
 
-function resize() {
-  scale = window.devicePixelRatio || 1;
-
-  width = window.innerWidth * scale;
-  height = window.innerHeight * scale;
-
-  canvas.width = width;
-  canvas.height = height;
-
-  stars.forEach(placeStar);
-}
-
 function step() {
-  window.addEventListener("resize", resize);
   document.addEventListener("mouseleave", onMouseLeave);
   setTimeout(() => {
     document.addEventListener("mousemove", onMouseMove);
@@ -97,6 +87,8 @@ function update() {
   A3_VELOCITY.x += (A3_VELOCITY.tx - A3_VELOCITY.x) * 0.8;
   A3_VELOCITY.y += (A3_VELOCITY.ty - A3_VELOCITY.y) * 0.8;
 
+  let overflow = OVERFLOW_THRESHOLD * RES_SCALE;
+
   stars.forEach((star) => {
     star.x += A3_VELOCITY.x * star.z;
     star.y += A3_VELOCITY.y * star.z;
@@ -107,10 +99,10 @@ function update() {
 
     // recycle when out of bounds
     if (
-      star.x < -OVERFLOW_THRESHOLD ||
-      star.x > width + OVERFLOW_THRESHOLD ||
-      star.y < -OVERFLOW_THRESHOLD ||
-      star.y > height + OVERFLOW_THRESHOLD
+      star.x < -overflow ||
+      star.x > width + overflow ||
+      star.y < -overflow ||
+      star.y > height + overflow
     ) {
       recycleStar(star);
     }
@@ -145,7 +137,7 @@ function render() {
   stars.forEach((star) => {
     context.beginPath();
     context.lineCap = A3_LINECAP;
-    context.lineWidth = A3_STAR_SIZE * star.z * scale;
+    context.lineWidth = A3_STAR_SIZE * star.z * RES_SCALE;
     context.strokeStyle = `rgba(${A3_COLOR},${star.opacity})`;
 
     context.moveTo(star.x, star.y);
@@ -190,8 +182,8 @@ function movePointer(x, y) {
     let ox = x - pointerX,
       oy = y - pointerY;
 
-    A3_VELOCITY.tx = A3_VELOCITY.tx + (ox / A3_MOVEMENT_SCALE) * scale * -1;
-    A3_VELOCITY.ty = A3_VELOCITY.ty + (oy / A3_MOVEMENT_SCALE) * scale * -1;
+    A3_VELOCITY.tx = A3_VELOCITY.tx + (ox / A3_MOVEMENT_SCALE) * -1;
+    A3_VELOCITY.ty = A3_VELOCITY.ty + (oy / A3_MOVEMENT_SCALE) * -1;
   }
 
   pointerX = x;
@@ -216,7 +208,6 @@ function stopMotionStar() {
 
 function cleanUp() {
   stars = [];
-  window.removeEventListener("resize", resize);
   document.removeEventListener("mousemove", onMouseMove);
   document.removeEventListener("mouseleave", onMouseLeave);
 }

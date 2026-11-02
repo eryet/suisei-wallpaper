@@ -22,13 +22,27 @@ body {
   /* z-index: 1; */
 }
 
+/* every image layer covers the screen the same way, centered, at any
+   resolution / aspect ratio (1080p, 2K, 4K, ultrawide) and any image size */
 .suisei {
   position: absolute;
-  min-width: 100%;
-  min-height: 100%;
-  width: auto;
-  height: auto;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   pointer-events: none;
+}
+
+/* parallax scene + layer must fill the screen so the planet layer lines up */
+#scene1,
+#scene1 .layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .zi100 {
@@ -51,7 +65,7 @@ body {
   position: absolute;
   top: 0;
   left: 0;
-  height: 100%;
+  width: 100%;
   height: 100%;
   z-index: 2;
 }

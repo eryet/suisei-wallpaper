@@ -1,20 +1,9 @@
 /* eslint-disable no-undef */
 
-var resizeHandler, mouseMoveHandler;
+var mouseMoveHandler;
 
 function animateCoolStar() {
-  var resize = function () {
-    canvasWidth = canvas.width = window.innerWidth;
-    canvasHeight = canvas.height = window.innerHeight;
-    centerX = canvasWidth * 0.5;
-    centerY = canvasHeight * 0.5;
-    context.fillStyle = "rgb(255, 255, 255)";
-  };
-
-  resizeHandler = resize;
-  window.addEventListener("resize", resizeHandler);
-  resize();
-
+  // canvas size / center are kept up to date by resizeCanvas() in properties.js
   mouseX = centerX;
   mouseY = centerY;
 
@@ -64,12 +53,12 @@ function animateCoolStar() {
       var f = A2_FL / p.z;
       var x = cx + rx * f;
       var y = cy + ry * f;
-      var r = A2_PARTICLE_BASE_RADIUS * f;
+      var r = A2_PARTICLE_BASE_RADIUS * RES_SCALE * f;
 
       var pf = A2_FL / p.pastZ;
       var px = cx + rx * pf;
       var py = cy + ry * pf;
-      var pr = A2_PARTICLE_BASE_RADIUS * pf;
+      var pr = A2_PARTICLE_BASE_RADIUS * RES_SCALE * pf;
 
       var a = atan2(py - y, px - x);
       var a1 = a + halfPi;
@@ -97,9 +86,6 @@ function animateCoolStar() {
 function stopSpaceStar() {
   cancelAnimationFrame(animationFrameId);
   animationFrameId = null;
-
-  window.removeEventListener("resize", resizeHandler);
-  resizeHandler = null;
 
   document.removeEventListener("mousemove", mouseMoveHandler);
   mouseMoveHandler = null;

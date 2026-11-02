@@ -1,8 +1,6 @@
 /* eslint-disable no-undef */
 // ANIMATION 1
-
-canvas.width = width;
-canvas.height = height;
+// sizes and speeds are multiplied by RES_SCALE so they match the 1080p look
 
 function randomInRange(min, max) {
   return Math.random() * (max - min) + min;
@@ -10,15 +8,15 @@ function randomInRange(min, max) {
 
 // stars
 function Star(options) {
-  this.size = randomInRange(1, A1_STARSIZE);
-  this.speed = randomInRange(0.05, 0.1);
+  this.size = randomInRange(1, A1_STARSIZE) * RES_SCALE;
+  this.speed = randomInRange(0.05, 0.1) * RES_SCALE;
   this.x = options.x;
   this.y = options.y;
 }
 
 Star.prototype.reset = function () {
-  this.size = randomInRange(1, A1_STARSIZE);
-  this.speed = randomInRange(0.05, 0.1);
+  this.size = randomInRange(1, A1_STARSIZE) * RES_SCALE;
+  this.speed = randomInRange(0.05, 0.1) * RES_SCALE;
   this.x = width;
   this.y = randomInRange(0, height);
 };
@@ -40,9 +38,9 @@ function ShootingStar() {
 ShootingStar.prototype.reset = function () {
   this.x = randomInRange(0, width * 1.5);
   this.y = 0;
-  this.len = randomInRange(10, A1_SHOOTINGSTARLENGTH);
-  this.speed = randomInRange(6, A1_SHOOTINGSTARSPEED);
-  this.size = randomInRange(0.5, A1_SHOOTINGSTARSIZE);
+  this.len = randomInRange(10, A1_SHOOTINGSTARLENGTH) * RES_SCALE;
+  this.speed = randomInRange(6, A1_SHOOTINGSTARSPEED) * RES_SCALE;
+  this.size = randomInRange(0.5, A1_SHOOTINGSTARSIZE) * RES_SCALE;
   // this is used so the shooting stars arent constant
   this.waitTime = Date.now() + randomInRange(500, 3500);
   this.active = false;

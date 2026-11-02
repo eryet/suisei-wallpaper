@@ -1120,8 +1120,14 @@ object-assign
                   }
                   // this.motionX *= this.elementWidth * (this.scalarX / 100);
                   // this.motionY *= this.elementHeight * (this.scalarY / 100);
-                  this.motionX *= 1280 * (this.scalarX / 100);
-                  this.motionY *= 720 * (this.scalarY / 100);
+                  // 1280x720 was tuned for 1920x1080; scale it like the
+                  // cover-fitted images so the movement matches on 2K / 4K
+                  var resScale = Math.max(
+                    window.innerWidth / 1920,
+                    window.innerHeight / 1080
+                  );
+                  this.motionX *= 1280 * resScale * (this.scalarX / 100);
+                  this.motionY *= 720 * resScale * (this.scalarY / 100);
                   if (!isNaN(parseFloat(this.limitX))) {
                     this.motionX = helpers.clamp(
                       this.motionX,
