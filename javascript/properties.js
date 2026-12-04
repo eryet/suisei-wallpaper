@@ -1,6 +1,6 @@
 // CANVAS RELATED
+// renderer.js picks the drawing context (WebGL, or the 2D canvas)
 var canvas = document.getElementById("particleCanvas");
-var context = canvas.getContext("2d");
 
 // The artwork and all animation values are tuned for 1920x1080.
 // RES_SCALE scales them the same way the background images are scaled
@@ -25,8 +25,6 @@ function resizeCanvas() {
 
   canvas.width = Math.round(width * DPR);
   canvas.height = Math.round(height * DPR);
-  // resizing the canvas resets its state, so re-apply the DPR transform
-  context.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
 
 resizeCanvas();
@@ -72,5 +70,4 @@ var particles = [];
 
 // animation tracker
 var STARTING_ANIMATION = 1;
-var animationFrameId;
 var currentAnimationType = STARTING_ANIMATION;

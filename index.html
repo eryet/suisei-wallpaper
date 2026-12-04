@@ -23,6 +23,7 @@
     </div>
   </body>
   <script src="javascript/properties.js"></script>
+  <script src="javascript/renderer.js"></script>
   <script src="javascript/stars.js"></script>
   <script src="javascript/space.js"></script>
   <script src="javascript/motion.js"></script>
@@ -31,6 +32,7 @@
 
   <script>
     var scene1 = document.getElementById("scene1");
-    var parallaxInstance1 = new Parallax(scene1);
+    // moved by the frame loop in wallpaperengine.js, so it keeps to the FPS limit
+    var parallaxInstance1 = new Parallax(scene1, { manualFrames: true });
   </script>
 </html>

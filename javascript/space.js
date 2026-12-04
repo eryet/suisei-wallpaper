@@ -1,103 +1,98 @@
 /* eslint-disable no-undef */
+// ANIMATION 2
+// Particles fly toward the screen. Each one is drawn as a streak from where it
+// was a 60th of a second ago to where it is now, so the streaks look the same
+// at any frame rate. Sizes are multiplied by RES_SCALE to match the 1080p look.
 
 var mouseMoveHandler;
 
-function animateCoolStar() {
-  // canvas size / center are kept up to date by resizeCanvas() in properties.js
-  mouseX = centerX;
-  mouseY = centerY;
+var spaceAnimation = {
+  start: function () {
+    // canvas size / center are kept up to date by resizeCanvas() in properties.js
+    mouseX = centerX;
+    mouseY = centerY;
 
-  for (var i = 0; i < A2_PARTICLE_NUM; i++) {
-    particles[i] = randomizeParticle(new Particle());
-    particles[i].z -= 500 * Math.random();
-  }
-
-  mouseMoveHandler = function (e) {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-  };
-
-  document.addEventListener("mousemove", mouseMoveHandler);
-
-  function loop() {
-    context.save();
-    context.fillStyle = "rgb(12, 15, 15)";
-    context.fillRect(0, 0, canvasWidth, canvasHeight);
-    context.restore();
-
-    // A2_DEFAULT_SPEED += (targetSpeed - A2_DEFAULT_SPEED) * 0.01;
-
-    var halfPi = Math.PI * 0.5;
-    var atan2 = Math.atan2;
-    var cos = Math.cos;
-    var sin = Math.sin;
-
-    context.beginPath();
+    particles = [];
     for (var i = 0; i < A2_PARTICLE_NUM; i++) {
+      particles[i] = randomizeParticle(new Particle());
+      particles[i].z -= 500 * Math.random();
+    }
+
+    mouseMoveHandler = function (e) {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    };
+
+    document.addEventListener("mousemove", mouseMoveHandler);
+  },
+
+  stop: function () {
+    document.removeEventListener("mousemove", mouseMoveHandler);
+    mouseMoveHandler = null;
+
+    particles = [];
+  },
+
+  update: function (dt) {
+    var frames = dt * 60;
+
+    if (A2_SPACERPGMODE) {
+      A2_SPACECOLOR = changeColor(frames);
+    }
+
+    for (var i = 0; i < particles.length; i++) {
       var p = particles[i];
-
-      p.pastZ = p.z;
-      p.z -= A2_DEFAULT_SPEED;
-
+      p.z -= A2_DEFAULT_SPEED * frames;
       if (p.z <= 0) {
         randomizeParticle(p);
-        continue;
       }
+    }
+  },
 
-      var cx = centerX - (mouseX - centerX) * A2_XY_SCALE;
-      var cy = centerY - (mouseY - centerY) * A2_XY_SCALE;
+  draw: function (list) {
+    list.setColor(A2_SPACECOLOR);
+
+    var cx = centerX - (mouseX - centerX) * A2_XY_SCALE;
+    var cy = centerY - (mouseY - centerY) * A2_XY_SCALE;
+    var radius = A2_PARTICLE_BASE_RADIUS * RES_SCALE;
+
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
 
       var rx = p.x - cx;
       var ry = p.y - cy;
 
+      // now
       var f = A2_FL / p.z;
       var x = cx + rx * f;
       var y = cy + ry * f;
-      var r = A2_PARTICLE_BASE_RADIUS * RES_SCALE * f;
+      var r = radius * f;
 
-      var pf = A2_FL / p.pastZ;
+      // a 60th of a second ago
+      var pf = A2_FL / (p.z + A2_DEFAULT_SPEED);
       var px = cx + rx * pf;
       var py = cy + ry * pf;
-      var pr = A2_PARTICLE_BASE_RADIUS * RES_SCALE * pf;
+      var pr = radius * pf;
 
-      var a = atan2(py - y, px - x);
-      var a1 = a + halfPi;
-      var a2 = a - halfPi;
+      // skip streaks that are completely off screen
+      if (
+        Math.max(x, px) + r < 0 ||
+        Math.min(x, px) - r > width ||
+        Math.max(y, py) + r < 0 ||
+        Math.min(y, py) - r > height
+      ) {
+        continue;
+      }
 
-      context.moveTo(px + pr * cos(a1), py + pr * sin(a1));
-      context.arc(px, py, pr, a1, a2, true);
-      context.lineTo(x + r * cos(a2), y + r * sin(a2));
-      context.arc(x, y, r, a2, a1, true);
-      context.closePath();
+      list.add(px, py, pr, x, y, r, CAP_ROUND);
     }
-    let color = A2_SPACECOLOR;
-
-    if (A2_SPACERPGMODE) {
-      A2_SPACECOLOR = changeColor();
-    }
-    context.fillStyle = color;
-    context.fill();
-    animationFrameId = requestAnimationFrame(loop);
-  }
-
-  loop();
-}
-
-function stopSpaceStar() {
-  cancelAnimationFrame(animationFrameId);
-  animationFrameId = null;
-
-  document.removeEventListener("mousemove", mouseMoveHandler);
-  mouseMoveHandler = null;
-
-  particles = [];
-}
+  },
+};
 
 function Particle() {
   this.x = Math.random() * canvasWidth;
   this.y = Math.random() * canvasHeight;
   this.z = Math.random() * 1000;
-  this.pastZ = this.z;
 }
 
 function randomizeParticle(p) {

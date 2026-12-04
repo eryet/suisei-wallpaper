@@ -689,6 +689,9 @@ object-assign
               precision: 1,
               onReady: null,
               selector: null,
+              // true: no requestAnimationFrame loop of its own; the page calls
+              // update(dt) from its frame loop (so it keeps to the FPS limit)
+              manualFrames: false,
             };
 
           var Parallax = (function () {
@@ -954,7 +957,9 @@ object-assign
                   }
 
                   window.addEventListener("resize", this.onWindowResize);
-                  this.raf = rqAnFr(this.onAnimationFrame);
+                  if (!this.manualFrames) {
+                    this.raf = rqAnFr(this.onAnimationFrame);
+                  }
                 },
               },
               {
@@ -980,7 +985,10 @@ object-assign
                   }
 
                   window.removeEventListener("resize", this.onWindowResize);
-                  rqAnFr.cancel(this.raf);
+                  if (this.raf) {
+                    rqAnFr.cancel(this.raf);
+                    this.raf = null;
+                  }
                 },
               },
               {
@@ -1037,6 +1045,11 @@ object-assign
                 value: function setPosition(element, x, y) {
                   x = x.toFixed(this.precision) + "px";
                   y = y.toFixed(this.precision) + "px";
+                  // writing the same transform again still costs a style update
+                  if (element.parallaxPosition === x + y) {
+                    return;
+                  }
+                  element.parallaxPosition = x + y;
                   if (this.transform3DSupport) {
                     helpers.css(
                       element,
@@ -1094,7 +1107,22 @@ object-assign
               {
                 key: "onAnimationFrame",
                 value: function onAnimationFrame() {
-                  this.updateBounds();
+                  this.update(1 / 60);
+                  this.raf = rqAnFr(this.onAnimationFrame);
+                },
+              },
+              {
+                // dt: seconds since the last frame
+                key: "update",
+                value: function update(dt) {
+                  if (!this.enabled) {
+                    return;
+                  }
+                  // the bounds are only used by these two options; reading them
+                  // every frame forced a style recalc (~60 us a frame)
+                  if (this.relativeInput || this.hoverOnly) {
+                    this.updateBounds();
+                  }
                   var calibratedInputX = this.inputX - this.calibrationX,
                     calibratedInputY = this.inputY - this.calibrationY;
                   if (
@@ -1142,10 +1170,14 @@ object-assign
                       this.limitY
                     );
                   }
+                  // friction is per 60th of a second; scale it to the frame time
+                  var frames = dt * 60;
                   this.velocityX +=
-                    (this.motionX - this.velocityX) * this.frictionX;
+                    (this.motionX - this.velocityX) *
+                    (1 - Math.pow(1 - this.frictionX, frames));
                   this.velocityY +=
-                    (this.motionY - this.velocityY) * this.frictionY;
+                    (this.motionY - this.velocityY) *
+                    (1 - Math.pow(1 - this.frictionY, frames));
                   for (var index = 0; index < this.layers.length; index++) {
                     var layer = this.layers[index],
                       depthX = this.depthsX[index],
@@ -1156,7 +1188,6 @@ object-assign
                         this.velocityY * (depthY * (this.invertY ? -1 : 1));
                     this.setPosition(layer, xOffset, yOffset);
                   }
-                  this.raf = rqAnFr(this.onAnimationFrame);
                 },
               },
               {

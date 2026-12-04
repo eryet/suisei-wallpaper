@@ -5,34 +5,21 @@
 
 var planetElement = document.getElementById("planet");
 
+var ANIMATIONS = {
+  1: starsAnimation,
+  2: spaceAnimation,
+  3: motionAnimation,
+};
+var currentAnimation = null;
+
 function startAnimation(animationType) {
-  if (currentAnimationType === 1) {
-    stopCoolStar();
+  if (currentAnimation) {
+    currentAnimation.stop();
   }
 
-  if (currentAnimationType === 2) {
-    stopSpaceStar();
-  }
-
-  if (currentAnimationType === 3) {
-    stopMotionStar();
-  }
-
-  // Start the new animation
-  switch (animationType) {
-    case 1:
-      starUpdate();
-      animate();
-      break;
-    case 2:
-      animateCoolStar();
-      break;
-    case 3:
-      generate();
-      step();
-      break;
-    default:
-      break;
+  currentAnimation = ANIMATIONS[animationType] || null;
+  if (currentAnimation) {
+    currentAnimation.start();
   }
 
   currentAnimationType = animationType;
@@ -68,15 +55,62 @@ function starUpdate() {
 window.addEventListener("resize", function () {
   resizeCanvas();
 
-  if (currentAnimationType === 1) {
-    starUpdate();
-  } else if (currentAnimationType === 3) {
-    stars.forEach(placeStar);
+  // animation 2 has no resize(): it re-spawns its particles inside the new size on its own
+  if (currentAnimation && currentAnimation.resize) {
+    currentAnimation.resize();
   }
-  // animation 2 re-spawns its particles inside the new size on its own
 });
 
+// FRAME LOOP
+// One loop moves and draws the stars and moves the planet (parallax), at most
+// FPS_LIMIT times a second. Wallpaper Engine passes the user's FPS setting to
+// applyGeneralProperties and its docs ask web wallpapers to keep to it
+// themselves; before this the wallpaper drew at the screen's refresh rate.
+// https://docs.wallpaperengine.io/en/web/performance/fps.html
+var FPS_LIMIT = 0; // 0 = every screen refresh (browser version)
+var nextFrameTime = 0;
+var lastFrameTime = 0;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+
+  if (FPS_LIMIT > 0) {
+    // 2 ms of slack for timing jitter, so 30 fps on a 60 Hz screen
+    // draws every 2nd refresh and not every 3rd
+    if (now < nextFrameTime - 2) {
+      return;
+    }
+    var interval = 1000 / FPS_LIMIT;
+    // keep an even pace, but don't rush to catch up after a pause
+    nextFrameTime =
+      now - nextFrameTime > interval ? now + interval : nextFrameTime + interval;
+  }
+
+  // seconds since the last frame; capped so a pause doesn't make things jump
+  var dt = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.1) : 1 / 60;
+  lastFrameTime = now;
+
+  shapes.clear();
+  if (currentAnimation) {
+    currentAnimation.update(dt);
+    currentAnimation.draw(shapes);
+  }
+  renderer.draw(shapes);
+
+  if (window.parallaxInstance1) {
+    parallaxInstance1.update(dt);
+  }
+}
+
+requestAnimationFrame(frame);
+
 window.wallpaperPropertyListener = {
+  applyGeneralProperties: function (properties) {
+    if (typeof properties.fps === "number") {
+      FPS_LIMIT = properties.fps;
+    }
+  },
+
   applyUserProperties: function (properties) {
     for (const [key, prop] of Object.entries(properties)) {
       switch (key) {
