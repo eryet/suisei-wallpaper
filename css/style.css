@@ -57,8 +57,50 @@ body {
   z-index: 200;
 }
 
+.zi250 {
+  z-index: 250;
+}
+
 .zi300 {
   z-index: 300;
+}
+
+/* The music's light on the art (javascript/visualizer.js). An artspace box is
+   the size of the art; the script scales it to cover the screen exactly like
+   the art, so what is in it stays on the art's lines, and shows it only while
+   music plays. */
+.artspace {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* the script only changes their opacity (and the flares' transform); as
+   layers of their own they are blended by the GPU, nothing is redrawn */
+.glow,
+.flare {
+  position: absolute;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.flare {
+  width: 240px;
+  height: 240px;
+  margin: -120px 0 0 -120px;
+  will-change: opacity, transform;
+}
+
+/* RGB mode: her glow turns with her lines. The glow is blue and the lines'
+   image red, 150 degrees apart: it starts that much further into the turn. */
+#glow-figure.rgb {
+  animation: chroma 10s linear infinite;
+  animation-delay: -4.17s;
 }
 
 #particleCanvas {

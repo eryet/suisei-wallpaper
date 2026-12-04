@@ -44,6 +44,9 @@ window.addEventListener("DOMContentLoaded", () => {
     a3_star_size: A3_STAR_SIZE,
     a3_velocity: A3_VELOCITY.z,
     a3_movement_scale: A3_MOVEMENT_SCALE,
+    music_reaction: MUSIC_REACTION,
+    music_strength: MUSIC_STRENGTH * 100,
+    music_effects: MUSIC_EFFECTS,
   };
 
   const pane = new Pane({
@@ -346,6 +349,73 @@ window.addEventListener("DOMContentLoaded", () => {
 
   pane.addBinding(PARAMS, "waifu_rgb").on("change", (ev) => {
     togglerRGBImage(ev.value);
+  });
+
+  // MUSIC PREVIEW
+  // In Wallpaper Engine the stars react to the sound playing on the PC. Here a
+  // song file or the sound of another tab stands in for it (javascript/audio.js).
+  const musicFolder = pane.addFolder({
+    title: "Music (preview)",
+    expanded: true,
+  });
+
+  musicFolder
+    .addBinding(PARAMS, "music_reaction", { label: "reaction" })
+    .on("change", (ev) => {
+      MUSIC_REACTION = ev.value;
+    });
+  musicFolder
+    .addBinding(PARAMS, "music_strength", {
+      label: "strength %",
+      step: 1,
+      min: 0,
+      max: 200,
+    })
+    .on("change", (ev) => {
+      MUSIC_STRENGTH = ev.value / 100;
+    });
+  musicFolder
+    .addBinding(PARAMS, "music_effects", { label: "light & meteors" })
+    .on("change", (ev) => {
+      MUSIC_EFFECTS = ev.value;
+    });
+
+  const songPicker = document.createElement("input");
+  songPicker.type = "file";
+  songPicker.accept = "audio/*";
+  songPicker.addEventListener("change", () => {
+    const file = songPicker.files[0];
+    songPicker.value = "";
+    if (file) {
+      webMusic.playFile(file).catch((error) => {
+        webMusic.stop();
+        webMusic.status = "can't play it: " + error.message;
+      });
+    }
+  });
+  musicFolder
+    .addButton({ title: "Play a song file..." })
+    .on("click", () => songPicker.click());
+  musicFolder
+    .addButton({ title: "Use sound from a tab..." })
+    .on("click", () => {
+      webMusic.useSharedSound().catch((error) => {
+        webMusic.status = error.message;
+      });
+    });
+  musicFolder.addButton({ title: "Stop" }).on("click", () => webMusic.stop());
+
+  musicFolder.addBinding(webMusic, "status", {
+    label: "playing",
+    readonly: true,
+  });
+  musicFolder.addBinding(music, "bass", {
+    label: "bass",
+    readonly: true,
+    view: "graph",
+    min: 0,
+    max: 2,
+    interval: 50,
   });
 
   const folder2 = pane.addFolder({

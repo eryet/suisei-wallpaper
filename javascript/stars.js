@@ -10,6 +10,7 @@ function randomInRange(min, max) {
 
 // stars
 function Star(options) {
+  this.phase = Math.random() * Math.PI * 2; // twinkle with the music
   this.size = randomInRange(1, A1_STARSIZE) * RES_SCALE;
   this.speed = randomInRange(0.05, 0.1) * RES_SCALE;
   this.x = options.x;
@@ -134,8 +135,9 @@ var starsAnimation = {
       entities[i].update(frames, dt);
     }
 
-    // on a beat, send off a shooting star that is still waiting
-    if (music.beat) {
+    // on a beat, send off a shooting star that is still waiting (with the
+    // music effects on, their soft meteor shower does this instead)
+    if (music.beat && !MUSIC_EFFECTS) {
       for (let i = 0; i < entities.length; i++) {
         if (entities[i] instanceof ShootingStar && !entities[i].active) {
           entities[i].active = true;
@@ -147,8 +149,11 @@ var starsAnimation = {
 
   draw: function (list) {
     list.setColor(this.color);
+    let alpha = list.alpha;
     for (let i = 0; i < entities.length; i++) {
-      entities[i].draw(list, this.pulse);
+      let e = entities[i];
+      list.alpha = e.phase === undefined ? alpha : alpha * music.twinkle(e.phase);
+      e.draw(list, this.pulse);
     }
   },
 };

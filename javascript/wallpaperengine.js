@@ -28,6 +28,8 @@ function startAnimation(animationType) {
 function togglerRGBImage(rgbimage) {
   const imageContainer = document.getElementById("rgbContainer");
   const existingImage = document.getElementById("chromaImage");
+  // her glow (the music effects) changes color with her lines
+  document.getElementById("glow-figure").classList.toggle("rgb", !!rgbimage);
 
   if (rgbimage) {
     // Check if the image is not already present in the container
@@ -98,16 +100,21 @@ function frame(now) {
 
   music.update(dt);
 
+  // before the visualizer, which draws the comet's tail where the planet layer is
+  if (window.parallaxInstance1) {
+    parallaxInstance1.update(dt);
+  }
+
+  // the music's light goes behind the stars, the comet and meteors over them
   shapes.clear();
+  visualizer.update(dt);
+  visualizer.drawBack(shapes);
   if (currentAnimation) {
     currentAnimation.update(dt);
     currentAnimation.draw(shapes);
   }
+  visualizer.drawFront(shapes);
   renderer.draw(shapes);
-
-  if (window.parallaxInstance1) {
-    parallaxInstance1.update(dt);
-  }
 }
 
 requestAnimationFrame(frame);
@@ -166,6 +173,10 @@ window.wallpaperPropertyListener = {
 
         case "musicstrength":
           MUSIC_STRENGTH = prop.value / 100;
+          break;
+
+        case "musiceffects":
+          MUSIC_EFFECTS = prop.value;
           break;
 
         case "planetvisibility":

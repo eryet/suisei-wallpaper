@@ -25,6 +25,14 @@
         "type": "slider",
         "value": 2
       },
+      "musiceffects": {
+        "condition": "musicreaction.value == true",
+        "index": 12,
+        "order": 112,
+        "text": "<br />音樂特效（燈光、彗星、流星）<br />Music Effects (lights, comet, meteors)<br />",
+        "type": "bool",
+        "value": true
+      },
       "musicreaction": {
         "index": 10,
         "order": 110,

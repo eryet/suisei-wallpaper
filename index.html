@@ -22,6 +22,52 @@
         srcset="images/suisei_layer_2.png 1920w, images/4k/suisei_layer_2.png 3840w"
         sizes="(max-aspect-ratio: 16/9) 177.78vh, 100vw"
       />
+      <!-- Light that the music turns up over the art (javascript/visualizer.js).
+           The glow layers are soft glows of parts of the line art, made by
+           tools/make_glow.py, which also prints their places and sizes. They
+           sit in "artspace" boxes: 1920x1080 like the art, and scaled by the
+           script to cover the screen exactly like it. -->
+      <div class="artspace zi250">
+        <img
+          class="glow"
+          id="glow-figure"
+          src="images/glow/figure.webp"
+          style="left: 674px; top: 188px; width: 642px; height: 892px"
+        />
+        <img
+          class="glow"
+          id="glow-water1"
+          src="images/glow/water1.webp"
+          style="left: 382px; top: 972px; width: 1154px; height: 108px"
+        />
+        <img
+          class="glow"
+          id="glow-water2"
+          src="images/glow/water2.webp"
+          style="left: 114px; top: 930px; width: 1700px; height: 150px"
+        />
+        <img
+          class="glow"
+          id="glow-water3"
+          src="images/glow/water3.webp"
+          style="left: 0px; top: 888px; width: 1920px; height: 192px"
+        />
+        <img
+          class="glow"
+          id="glow-water4"
+          src="images/glow/water4.webp"
+          style="left: 0px; top: 838px; width: 1920px; height: 242px"
+        />
+        <img
+          class="glow"
+          id="glow-rim"
+          src="images/glow/rim.webp"
+          style="left: 0px; top: 822px; width: 1920px; height: 156px"
+        />
+        <!-- glints on the star on her choker and the crown on her beret -->
+        <img class="flare" id="flare-star" src="images/glow/flare.webp" style="left: 967px; top: 515px" />
+        <img class="flare" id="flare-crown" src="images/glow/flare.webp" style="left: 1045px; top: 283px" />
+      </div>
       <div id="rgbContainer"></div>
       <div class="zi150" id="scene1">
         <div class="layer" data-depth=".4">
@@ -32,6 +78,15 @@
             srcset="images/planet.png 1920w, images/4k/planet.png 3840w"
             sizes="(max-aspect-ratio: 16/9) 177.78vh, 100vw"
           />
+          <!-- the planets' and the comet's halo moves with them -->
+          <div class="artspace">
+            <img
+              class="glow"
+              id="glow-planets"
+              src="images/glow/planets.webp"
+              style="left: 408px; top: 0px; width: 1292px; height: 558px"
+            />
+          </div>
         </div>
       </div>
       <canvas class="zi100" id="particleCanvas"></canvas>
@@ -44,6 +99,7 @@
   <script src="javascript/stars.js"></script>
   <script src="javascript/space.js"></script>
   <script src="javascript/motion.js"></script>
+  <script src="javascript/visualizer.js"></script>
   <script src="javascript/wallpaperengine.js"></script>
   <script type="module" src="module/pane.js"></script>
 

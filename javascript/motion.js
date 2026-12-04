@@ -20,6 +20,7 @@ function generate() {
       y: 0,
       z: STAR_MIN_SCALE + Math.random() * (1 - STAR_MIN_SCALE),
       opacity: 0.5 + 0.5 * Math.random(),
+      phase: Math.random() * Math.PI * 2, // twinkle with the music
     };
     placeStar(star);
     stars.push(star);
@@ -169,7 +170,7 @@ var motionAnimation = {
 
     stars.forEach((star) => {
       let r = (A3_STAR_SIZE * star.z * RES_SCALE) / 2;
-      list.alpha = alpha * star.opacity;
+      list.alpha = alpha * star.opacity * music.twinkle(star.phase);
       list.add(star.x, star.y, r, star.x + tailX, star.y + tailY, r, cap);
     });
   },

@@ -10,10 +10,15 @@
 // Drawing them one by one with the 2D canvas cost about 5 ms of JavaScript
 // per frame for animation 2; this way it is a small fraction of a millisecond.
 // Without WebGL 2 the same list is drawn with the 2D canvas instead.
+//
+// A segment can also be soft (it fades out toward its outline, for glows and
+// light) and can fade along its length (for trails). CAP_RING makes a ring
+// instead: add(x, y, radius, any, any, half width, CAP_RING).
 
 var CAP_ROUND = 0;
 var CAP_BUTT = 1;
 var CAP_SQUARE = 2;
+var CAP_RING = 3;
 var CAPS = { round: CAP_ROUND, butt: CAP_BUTT, square: CAP_SQUARE };
 
 // canvas lineCap name -> cap
@@ -21,8 +26,8 @@ function capOf(lineCap) {
   return lineCap in CAPS ? CAPS[lineCap] : CAP_BUTT;
 }
 
-// floats per segment: x0 y0 r0 x1 y1 r1 cap red green blue alpha
-var SEGMENT_FLOATS = 11;
+// floats per segment: x0 y0 r0 x1 y1 r1 cap red green blue alpha soft fade
+var SEGMENT_FLOATS = 13;
 
 var shapes = {
   data: new Float32Array(SEGMENT_FLOATS * 4096),
@@ -33,9 +38,16 @@ var shapes = {
   green: 1,
   blue: 1,
   alpha: 1,
+  // of the segments added next: soft, 0 = a crisp outline, 1 = a glow that
+  // fades from the middle to nothing at the outline (2 = fades faster);
+  // fade, how much of the alpha is left at (x1, y1): 1 = all of it, 0 = none
+  soft: 0,
+  fade: 1,
 
   clear: function () {
     this.count = 0;
+    this.soft = 0;
+    this.fade = 1;
   },
 
   // any CSS color: "#b1e2fdff", "hsl(120, 100%, 50%)", "rgb(177,266,253)"
@@ -66,6 +78,8 @@ var shapes = {
     d[i + 8] = this.green;
     d[i + 9] = this.blue;
     d[i + 10] = this.alpha;
+    d[i + 11] = this.soft;
+    d[i + 12] = this.fade;
     this.count++;
   },
 };
@@ -113,6 +127,7 @@ attribute vec3 a_start;   // x0, y0, r0 in CSS pixels
 attribute vec3 a_end;     // x1, y1, r1
 attribute float a_cap;
 attribute vec4 a_color;
+attribute vec2 a_style;   // soft, fade
 
 uniform vec2 u_size;      // canvas size in CSS pixels
 uniform float u_dpr;      // device pixels per CSS pixel
@@ -122,6 +137,7 @@ varying vec2 v_pos;       // pixel position in the segment's own frame:
 varying vec3 v_shape;     // r0, r1, length
 varying float v_cap;
 varying vec4 v_color;     // premultiplied
+varying vec2 v_style;
 
 float area(float r0, float r1, float len, float cap) {
   if (cap < 0.5) return len * (r0 + r1) + 1.5707963 * (r0 * r0 + r1 * r1);
@@ -130,6 +146,20 @@ float area(float r0, float r1, float len, float cap) {
 }
 
 void main() {
+  v_cap = a_cap;
+  v_style = a_style;
+  if (a_cap > 2.5) {
+    // a ring around (x0, y0): radius r0, r1 wide on each side of it
+    float halfWidth = max(a_end.z, 0.5 / u_dpr);
+    float outer = a_start.z + halfWidth + 1.0 / u_dpr;
+    v_pos = a_corner * outer;
+    v_shape = vec3(a_start.z, halfWidth, 0.0);
+    v_color = vec4(a_color.rgb * a_color.a, a_color.a);
+    vec2 at = a_start.xy + v_pos;
+    gl_Position = vec4(at / u_size * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
+    return;
+  }
+
   vec2 d = a_end.xy - a_start.xy;
   float len = length(d);
   vec2 along = len > 0.0001 ? d / len : vec2(1.0, 0.0);
@@ -154,7 +184,6 @@ void main() {
 
   v_pos = local;
   v_shape = vec3(r0, r1, len);
-  v_cap = a_cap;
   float alpha = a_color.a * fade;
   v_color = vec4(a_color.rgb * alpha, alpha);
   gl_Position = vec4(pos / u_size * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
@@ -170,6 +199,7 @@ varying vec2 v_pos;
 varying vec3 v_shape;
 varying float v_cap;
 varying vec4 v_color;
+varying vec2 v_style;
 
 // distance to the outline of two circles joined by their tangents:
 // radius r0 at (0, 0), radius r1 at (0, len)
@@ -196,13 +226,26 @@ float box(vec2 p, float r, float len, float ext) {
 
 void main() {
   float d;
-  if (v_cap < 0.5) {
+  if (v_cap > 2.5) {
+    d = abs(length(v_pos) - v_shape.x) - v_shape.y; // a ring
+  } else if (v_cap < 0.5) {
     d = roundCone(v_pos, v_shape.x, v_shape.y, v_shape.z);
   } else {
     d = box(v_pos, v_shape.x, v_shape.z, v_cap > 1.5 ? v_shape.x : 0.0);
   }
   // coverage of the device pixel: 1 inside, 0 outside, a ramp across the edge
-  gl_FragColor = v_color * clamp(0.5 - d * u_dpr, 0.0, 1.0);
+  float alpha = clamp(0.5 - d * u_dpr, 0.0, 1.0);
+  // how far along the segment, 0 at the start, 1 at the end
+  float t = v_shape.z > 0.0001 ? clamp(v_pos.y / v_shape.z, 0.0, 1.0) : 0.0;
+  if (v_style.x > 0.0) {
+    // soft: 0 at the outline, 1 on the middle line, raised to a power;
+    // flat-ended pieces fade only across, so pieces in a row join seamlessly
+    float r = v_cap > 2.5 ? v_shape.y : mix(v_shape.x, v_shape.y, t);
+    float depth = v_cap > 0.5 && v_cap < 1.5 ? r - abs(v_pos.x) : -d;
+    alpha *= pow(clamp(depth / r, 0.0, 1.0), 2.0 * v_style.x);
+  }
+  alpha *= mix(1.0, v_style.y, t);
+  gl_FragColor = v_color * alpha;
 }
 `;
 
@@ -272,6 +315,7 @@ function createWebGLRenderer() {
       ["a_end", 3, 3],
       ["a_cap", 1, 6],
       ["a_color", 4, 7],
+      ["a_style", 2, 11],
     ].forEach(function (a) {
       var location = gl.getAttribLocation(program, a[0]);
       gl.enableVertexAttribArray(location);
@@ -365,7 +409,16 @@ function traceSegment(ctx, d, i) {
   var ux = len > 0.0001 ? dx / len : 1,
     uy = len > 0.0001 ? dy / len : 0;
 
-  if (d[i + 6] === CAP_ROUND) {
+  if (d[i + 6] === CAP_RING) {
+    // the outer circle one way, the inner one the other way: a hole
+    var outer = r0 + r1,
+      inner = Math.max(r0 - r1, 0);
+    ctx.moveTo(x0 + outer, y0);
+    ctx.arc(x0, y0, outer, 0, Math.PI * 2, false);
+    ctx.moveTo(x0 + inner, y0);
+    ctx.arc(x0, y0, inner, 0, Math.PI * 2, true);
+    ctx.closePath();
+  } else if (d[i + 6] === CAP_ROUND) {
     // half circle around each end, joined by straight sides
     var a = Math.atan2(-uy, -ux);
     var a1 = a + Math.PI * 0.5;
@@ -410,14 +463,16 @@ function create2DRenderer() {
         a = -1;
       for (var n = 0; n < list.count; n++) {
         var i = n * SEGMENT_FLOATS;
-        if (d[i + 7] !== r || d[i + 8] !== g || d[i + 9] !== b || d[i + 10] !== a) {
+        var alpha = (d[i + 10] * (1 + d[i + 12])) / 2 / (1 + 2 * d[i + 11]);
+        if (d[i + 7] !== r || d[i + 8] !== g || d[i + 9] !== b || alpha !== a) {
           if (open) {
             ctx.fill();
           }
           r = d[i + 7];
           g = d[i + 8];
           b = d[i + 9];
-          a = d[i + 10];
+          // no soft edges or fading here: the alpha they would average to
+          a = alpha;
           ctx.fillStyle =
             "rgba(" +
             Math.round(r * 255) +

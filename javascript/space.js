@@ -56,6 +56,7 @@ var spaceAnimation = {
 
   draw: function (list) {
     list.setColor(A2_SPACECOLOR);
+    var alpha = list.alpha;
 
     var cx = centerX - (mouseX - centerX) * A2_XY_SCALE;
     var cy = centerY - (mouseY - centerY) * A2_XY_SCALE;
@@ -89,12 +90,14 @@ var spaceAnimation = {
         continue;
       }
 
+      list.alpha = alpha * music.twinkle(p.phase);
       list.add(px, py, pr, x, y, r, CAP_ROUND);
     }
   },
 };
 
 function Particle() {
+  this.phase = Math.random() * Math.PI * 2; // twinkle with the music
   this.x = Math.random() * canvasWidth;
   this.y = Math.random() * canvasHeight;
   this.z = Math.random() * 1000;
