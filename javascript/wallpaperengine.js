@@ -36,6 +36,12 @@ function togglerRGBImage(rgbimage) {
       newImage.classList.add("suisei", "zi300");
       newImage.setAttribute("id", "chromaImage");
       newImage.setAttribute("src", "images/suisei_line_red.png");
+      // sharp 4K version on big screens, like the layers in index.html
+      newImage.setAttribute(
+        "srcset",
+        "images/suisei_line_red.png 1920w, images/4k/suisei_line_red.png 3840w"
+      );
+      newImage.setAttribute("sizes", "(max-aspect-ratio: 16/9) 177.78vh, 100vw");
       imageContainer.appendChild(newImage);
     }
   } else {

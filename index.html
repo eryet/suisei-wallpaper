@@ -12,11 +12,26 @@
 
   <body>
     <div id="suisei">
-      <img class="suisei zi200" src="images/suisei_layer_2.png" />
+      <!-- images/4k/ holds sharp 3840x2160 versions (tools/upscale_layers.py);
+           the browser loads them only on screens wider than 1920 device pixels.
+           sizes: the layers cover the screen, so a screen taller than 16:9
+           needs them 16/9 of its height wide -->
+      <img
+        class="suisei zi200"
+        src="images/suisei_layer_2.png"
+        srcset="images/suisei_layer_2.png 1920w, images/4k/suisei_layer_2.png 3840w"
+        sizes="(max-aspect-ratio: 16/9) 177.78vh, 100vw"
+      />
       <div id="rgbContainer"></div>
       <div class="zi150" id="scene1">
         <div class="layer" data-depth=".4">
-          <img id="planet" class="suisei" src="images/planet.png" />
+          <img
+            id="planet"
+            class="suisei"
+            src="images/planet.png"
+            srcset="images/planet.png 1920w, images/4k/planet.png 3840w"
+            sizes="(max-aspect-ratio: 16/9) 177.78vh, 100vw"
+          />
         </div>
       </div>
       <canvas class="zi100" id="particleCanvas"></canvas>
