@@ -148,8 +148,8 @@ window.wallpaperPropertyListener = {
           break;
 
         case "starrgbmode":
+          // read every frame, no restart needed
           A1_STARRPGMODE = prop.value;
-          startAnimation(properties.animationtype.value);
           break;
 
         case "planetvisibility":
@@ -162,7 +162,10 @@ window.wallpaperPropertyListener = {
 
         case "a2_space_particle_num":
           A2_PARTICLE_NUM = prop.value;
-          startAnimation(2);
+          // used when animation 2 starts; restart it only if it is showing
+          if (currentAnimation === spaceAnimation) {
+            startAnimation(2);
+          }
           break;
 
         case "a2_space_rgb":

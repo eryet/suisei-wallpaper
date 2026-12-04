@@ -55,7 +55,7 @@ var targetSpeed = A2_DEFAULT_SPEED;
 var A2_BOOST_SPEED = 300;
 
 // ANIMATION 3
-var A3_COLOR = "177,266,253";
+var A3_COLOR = "177,226,253"; // #b1e2fd, same as A1_STARCOLOR
 var A3_STAR_COUNT = Math.round((width + height) / RES_SCALE / 8),
   A3_STAR_SIZE = 10,
   STAR_MIN_SCALE = 0.2,

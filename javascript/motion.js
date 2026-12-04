@@ -108,7 +108,9 @@ var motionAnimation = {
 
   stop: function () {
     clearTimeout(mouseListenTimer);
-    A3_VELOCITY = A3_DEFAULT_VELOCITY;
+    // a copy: assigning A3_DEFAULT_VELOCITY itself let later changes overwrite
+    // the defaults. z is the speed setting, so it is kept.
+    A3_VELOCITY = Object.assign({}, A3_DEFAULT_VELOCITY, { z: A3_VELOCITY.z });
     stars = [];
     document.removeEventListener("mousemove", onMouseMove);
     document.removeEventListener("mouseleave", onMouseLeave);
