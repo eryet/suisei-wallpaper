@@ -33,6 +33,9 @@ var spaceAnimation = {
     particles = [];
   },
 
+  // speed this frame: the speed setting, up to 4x faster when the bass hits
+  speed: A2_DEFAULT_SPEED,
+
   update: function (dt) {
     var frames = dt * 60;
 
@@ -40,9 +43,11 @@ var spaceAnimation = {
       A2_SPACECOLOR = changeColor(frames);
     }
 
+    this.speed = A2_DEFAULT_SPEED * (1 + music.bass * 3);
+
     for (var i = 0; i < particles.length; i++) {
       var p = particles[i];
-      p.z -= A2_DEFAULT_SPEED * frames;
+      p.z -= this.speed * frames;
       if (p.z <= 0) {
         randomizeParticle(p);
       }
@@ -69,7 +74,7 @@ var spaceAnimation = {
       var r = radius * f;
 
       // a 60th of a second ago
-      var pf = A2_FL / (p.z + A2_DEFAULT_SPEED);
+      var pf = A2_FL / (p.z + this.speed);
       var px = cx + rx * pf;
       var py = cy + ry * pf;
       var pr = radius * pf;

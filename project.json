@@ -25,6 +25,24 @@
         "type": "slider",
         "value": 2
       },
+      "musicreaction": {
+        "index": 10,
+        "order": 110,
+        "text": "<br />音樂律動<br />Music Reaction<br />",
+        "type": "bool",
+        "value": true
+      },
+      "musicstrength": {
+        "condition": "musicreaction.value == true",
+        "fraction": false,
+        "index": 11,
+        "max": 200,
+        "min": 0,
+        "order": 111,
+        "text": "<br />律動強度 %<br />Music Reaction Strength %<br />",
+        "type": "slider",
+        "value": 100
+      },
       "planetvisibility": {
         "index": 8,
         "order": 108,
@@ -112,7 +130,8 @@
         "type": "bool",
         "value": false
       }
-    }
+    },
+    "supportsaudioprocessing": true
   },
   "preview": "preview.gif",
   "ratingsex": "none",

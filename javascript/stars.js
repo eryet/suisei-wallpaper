@@ -31,18 +31,13 @@ Star.prototype.update = function (frames) {
   }
 };
 
-Star.prototype.draw = function (list) {
-  // a size x size square, as a flat-ended segment through its middle
-  var half = this.size / 2;
-  list.add(
-    this.x,
-    this.y + half,
-    half,
-    this.x + this.size,
-    this.y + half,
-    half,
-    CAP_BUTT
-  );
+Star.prototype.draw = function (list, pulse) {
+  // a size x size square, as a flat-ended segment through its middle;
+  // pulse (music) grows it around its center
+  var size = this.size * pulse;
+  var x = this.x - (size - this.size) / 2;
+  var half = size / 2;
+  list.add(x, this.y + half, half, x + size, this.y + half, half, CAP_BUTT);
 };
 
 function ShootingStar() {
@@ -119,6 +114,7 @@ function changeColor(frames) {
 
 var starsAnimation = {
   color: A1_STARCOLOR,
+  pulse: 1, // star size multiplier from the music
 
   start: function () {
     starUpdate();
@@ -133,15 +129,26 @@ var starsAnimation = {
   update: function (dt) {
     var frames = dt * 60;
     this.color = A1_STARRPGMODE ? changeColor(frames) : A1_STARCOLOR;
+    this.pulse = 1 + music.bass * 0.6;
     for (let i = 0; i < entities.length; i++) {
       entities[i].update(frames, dt);
+    }
+
+    // on a beat, send off a shooting star that is still waiting
+    if (music.beat) {
+      for (let i = 0; i < entities.length; i++) {
+        if (entities[i] instanceof ShootingStar && !entities[i].active) {
+          entities[i].active = true;
+          break;
+        }
+      }
     }
   },
 
   draw: function (list) {
     list.setColor(this.color);
     for (let i = 0; i < entities.length; i++) {
-      entities[i].draw(list);
+      entities[i].draw(list, this.pulse);
     }
   },
 };

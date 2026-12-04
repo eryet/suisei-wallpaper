@@ -132,13 +132,16 @@ var motionAnimation = {
 
     let overflow = OVERFLOW_THRESHOLD * RES_SCALE;
 
+    // speed toward the screen: the speed setting, up to 7x when the bass hits
+    let vz = A3_VELOCITY.z * (1 + music.bass * 6);
+
     stars.forEach((star) => {
       star.x += A3_VELOCITY.x * star.z * frames;
       star.y += A3_VELOCITY.y * star.z * frames;
 
-      star.x += (star.x - width / 2) * A3_VELOCITY.z * star.z * frames;
-      star.y += (star.y - height / 2) * A3_VELOCITY.z * star.z * frames;
-      star.z += A3_VELOCITY.z * frames;
+      star.x += (star.x - width / 2) * vz * star.z * frames;
+      star.y += (star.y - height / 2) * vz * star.z * frames;
+      star.z += vz * frames;
 
       // recycle when out of bounds
       if (

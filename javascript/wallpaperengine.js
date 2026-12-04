@@ -96,6 +96,8 @@ function frame(now) {
   var dt = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.1) : 1 / 60;
   lastFrameTime = now;
 
+  music.update(dt);
+
   shapes.clear();
   if (currentAnimation) {
     currentAnimation.update(dt);
@@ -156,6 +158,14 @@ window.wallpaperPropertyListener = {
         case "starrgbmode":
           // read every frame, no restart needed
           A1_STARRPGMODE = prop.value;
+          break;
+
+        case "musicreaction":
+          MUSIC_REACTION = prop.value;
+          break;
+
+        case "musicstrength":
+          MUSIC_STRENGTH = prop.value / 100;
           break;
 
         case "planetvisibility":
